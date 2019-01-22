@@ -1,6 +1,7 @@
 import pandas as pd
 from rdkit import Chem
 from rdkit.Chem import AllChem, Descriptors
+from sklearn.metrics import classification_report
 from sklearn.feature_selection import VarianceThreshold
 from sklearn.feature_extraction import DictVectorizer
 from sklearn.preprocessing import KBinsDiscretizer
@@ -232,23 +233,30 @@ def calc_coverage(fname, fp_type, model):
 tqdm.pandas()
 
 # load config file
-descs = json_tricks.load(open('config.json'))
-fp_type = descs['fp_type'] 
-con_desc_list = descs['con_desc_list']
+configs = json_tricks.load(open('config.json'))
 
-# load data and calc descriptors
-X, y = load_data('training_set.csv', fp_type, con_desc_list)
+for model_name, config in configs.items():
+    fp_type = config['fp_type'] 
+    con_desc_list = config['con_desc_list']
 
-# train the model
-clf = MMVModel(fp_type=fp_type, con_desc_list=con_desc_list)
-clf.fit(X, y)
+    # load data and calc descriptors
+    X, y = load_data('training_set.csv', fp_type, con_desc_list)
 
-# export the model to json
-clf.to_json('model.json')
+    # train the model
+    clf = MMVModel(fp_type=fp_type, con_desc_list=con_desc_list)
+    clf.fit(X, y)
 
+    # export the model to json
+    clf.to_json('{}.json'.format(model_name))
 
-# calc coverage values for all molecules
-coverage = calc_coverage('coverage_set.csv', fp_type, clf)
+    # calc coverage values for all molecules
+    coverage = calc_coverage('coverage_set.csv', fp_type, clf)
+    
+    # load eMolecules set and create classification report
+    X1, y1 = load_data('eMolecules.csv', fp_type, con_desc_list)
+    preds = clf.predict(X1)
+    cr = classification_report(y1, preds)
+    json_tricks.dump(cr, open('classification_report_{}.json'.format(model_name), 'w'), indent=2, sort_keys=True)
 
-print("Coverage value:", sum(coverage) / len(coverage))
-json_tricks.dump(coverage, open('coverage_values.json', 'w'), indent=2, sort_keys=True)
+    print("Coverage value:", sum(coverage) / len(coverage))
+    json_tricks.dump(coverage, open('coverage_values_{}.json'.format(model_name), 'w'), indent=2, sort_keys=True)
