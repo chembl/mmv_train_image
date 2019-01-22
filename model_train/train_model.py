@@ -267,9 +267,9 @@ for model_name, conf in model_configs.items():
     roc_auc = roc_auc_score(y1, preds)
     mt = matthews_corrcoef(y1, preds)
     tn, fp, fn, tp = confusion_matrix(y1, preds).ravel()
-    sensitivity = tp / t = tp / (tp + fn)
-    specificity = tn / n = tn / (tn + fp)
-    precision = tp / p = tp / (tp + fp)
+    sensitivity = tp / tp / (tp + fn)
+    specificity = tn / tn / (tn + fp)
+    precision = tp / tp / (tp + fp)
 
     class_report.update({'precision': precision})
     class_report.update({'sensitivity': sensitivity})
