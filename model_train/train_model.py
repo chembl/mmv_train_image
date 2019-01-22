@@ -233,7 +233,7 @@ def calc_coverage(fname, fp_type, model):
 tqdm.pandas()
 
 # load config file
-model_configs = json_tricks.load(open('config.json'))
+model_configs = json_tricks.load(open('model_configs.json'))
 
 for model_name, conf in model_configs.items():
     fp_type = conf['fp_type'] 
