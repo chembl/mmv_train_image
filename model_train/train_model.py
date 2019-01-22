@@ -1,9 +1,7 @@
 import pandas as pd
 from rdkit import Chem
 from rdkit.Chem import AllChem, Descriptors
-from sklearn.metrics import classification_report
-from sklearn.metrics import matthews_corrcoef
-from sklearn.metrics import confusion_matrix
+from sklearn.metrics import matthews_corrcoef, confusion_matrix
 from sklearn.feature_selection import VarianceThreshold
 from sklearn.feature_extraction import DictVectorizer
 from sklearn.preprocessing import KBinsDiscretizer
@@ -265,14 +263,20 @@ for model_name, conf in model_configs.items():
     pdf = pd.DataFrame(preds)
     pdf.to_csv('predictions_{}.csv'.format(model_name), index=False)
 
-    cr = classification_report(y1, preds, output_dict=True)
+    class_report = {}
     roc_auc = roc_auc_score(y1, preds)
     mt = matthews_corrcoef(y1, preds)
     tn, fp, fn, tp = confusion_matrix(y1, preds).ravel()
+    sensitivity = tp / t = tp / (tp + fn)
+    specificity = tn / n = tn / (tn + fp)
+    precision = tp / p = tp / (tp + fp)
 
-    cr.update({'roc_auc_score': roc_auc})
-    cr.update({'matthews_corrcoef': mt})
-    cr.update({'confusion_matrix': {'tn': tn, 'fp': fp, 'fn': fn, 'tp': tp}})
+    class_report.update({'precision': precision})
+    class_report.update({'sensitivity': sensitivity})
+    class_report.update({'specificity': specificity})
+    class_report.update({'roc_auc_score': roc_auc})
+    class_report.update({'matthews_corrcoef': mt})
+    class_report.update({'confusion_matrix': {'tn': tn, 'fp': fp, 'fn': fn, 'tp': tp}})
 
     json_tricks.dump(cr, open('classification_report_{}.json'.format(model_name), 'w'), indent=2, sort_keys=True)
 
