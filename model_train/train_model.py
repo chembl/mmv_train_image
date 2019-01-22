@@ -2,6 +2,8 @@ import pandas as pd
 from rdkit import Chem
 from rdkit.Chem import AllChem, Descriptors
 from sklearn.metrics import classification_report
+from sklearn.metrics import matthews_corrcoef
+from sklearn.metrics import confusion_matrix
 from sklearn.feature_selection import VarianceThreshold
 from sklearn.feature_extraction import DictVectorizer
 from sklearn.preprocessing import KBinsDiscretizer
@@ -236,9 +238,9 @@ tqdm.pandas()
 model_configs = json_tricks.load(open('model_configs.json'))
 
 for model_name, conf in model_configs.items():
+    print()
     print(model_name)
     print('---------------------')
-    print()
 
     fp_type = conf['fp_type'] 
     con_desc_list = conf['con_desc_list']
@@ -259,8 +261,20 @@ for model_name, conf in model_configs.items():
     # load eMolecules set and create classification report
     X1, y1 = load_data('eMolecules.csv', fp_type, con_desc_list)
     preds = clf.predict(X1)
+
+    pdf = pd.DataFrame(preds)
+    pdf.to_csv('predictions_{}.csv'.format(model_name), index=False)
+
     cr = classification_report(y1, preds, output_dict=True)
+    roc_auc = roc_auc_score(y1, preds)
+    mt = matthews_corrcoef(y1, preds)
+    cm = confusion_matrix((y1, preds))
+
+    cr.update({'roc_auc_score': roc_auc})
+    cr.update({'matthews_corrcoef': mt})
+    cr.update({'confusion_matrix': cm})
+
     json_tricks.dump(cr, open('classification_report_{}.json'.format(model_name), 'w'), indent=2, sort_keys=True)
 
-    print("Coverage value:", sum(coverage) / len(coverage))
+    print("FP coverage value:", sum(coverage) / len(coverage))
     json_tricks.dump(coverage, open('coverage_values_{}.json'.format(model_name), 'w'), indent=2, sort_keys=True)
