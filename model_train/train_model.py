@@ -268,7 +268,7 @@ for model_name, conf in model_configs.items():
     cr = classification_report(y1, preds, output_dict=True)
     roc_auc = roc_auc_score(y1, preds)
     mt = matthews_corrcoef(y1, preds)
-    tn, fp, fn, tp = = confusion_matrix(y1, preds).ravel()
+    tn, fp, fn, tp = confusion_matrix(y1, preds).ravel()
 
     cr.update({'roc_auc_score': roc_auc})
     cr.update({'matthews_corrcoef': mt})
