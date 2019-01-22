@@ -236,6 +236,10 @@ tqdm.pandas()
 model_configs = json_tricks.load(open('model_configs.json'))
 
 for model_name, conf in model_configs.items():
+    print(model_name)
+    print('---------------------')
+    print()
+
     fp_type = conf['fp_type'] 
     con_desc_list = conf['con_desc_list']
 
@@ -255,7 +259,7 @@ for model_name, conf in model_configs.items():
     # load eMolecules set and create classification report
     X1, y1 = load_data('eMolecules.csv', fp_type, con_desc_list)
     preds = clf.predict(X1)
-    cr = classification_report(y1, preds)
+    cr = classification_report(y1, preds, output_dict=True)
     json_tricks.dump(cr, open('classification_report_{}.json'.format(model_name), 'w'), indent=2, sort_keys=True)
 
     print("Coverage value:", sum(coverage) / len(coverage))
