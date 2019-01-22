@@ -263,22 +263,22 @@ for model_name, conf in model_configs.items():
     pdf = pd.DataFrame(preds)
     pdf.to_csv('predictions_{}.csv'.format(model_name), index=False)
 
-    class_report = {}
+    report = {}
     roc_auc = roc_auc_score(y1, preds)
     mt = matthews_corrcoef(y1, preds)
     tn, fp, fn, tp = confusion_matrix(y1, preds).ravel()
-    sensitivity = tp / tp / (tp + fn)
-    specificity = tn / tn / (tn + fp)
-    precision = tp / tp / (tp + fp)
+    sensitivity = tp / (tp + fn)
+    specificity = tn / (tn + fp)
+    precision = tp / (tp + fp)
 
-    class_report.update({'precision': precision})
-    class_report.update({'sensitivity': sensitivity})
-    class_report.update({'specificity': specificity})
-    class_report.update({'roc_auc_score': roc_auc})
-    class_report.update({'matthews_corrcoef': mt})
-    class_report.update({'confusion_matrix': {'tn': tn, 'fp': fp, 'fn': fn, 'tp': tp}})
+    report.update({'precision': precision})
+    report.update({'sensitivity': sensitivity})
+    report.update({'specificity': specificity})
+    report.update({'roc_auc_score': roc_auc})
+    report.update({'matthews_corrcoef': mt})
+    report.update({'confusion_matrix': {'tn': tn, 'fp': fp, 'fn': fn, 'tp': tp}})
 
-    json_tricks.dump(cr, open('classification_report_{}.json'.format(model_name), 'w'), indent=2, sort_keys=True)
+    json_tricks.dump(report, open('report_{}.json'.format(model_name), 'w'), indent=2, sort_keys=True)
 
     print("FP coverage value:", sum(coverage) / len(coverage))
     json_tricks.dump(coverage, open('coverage_values_{}.json'.format(model_name), 'w'), indent=2, sort_keys=True)
