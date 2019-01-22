@@ -233,11 +233,11 @@ def calc_coverage(fname, fp_type, model):
 tqdm.pandas()
 
 # load config file
-configs = json_tricks.load(open('config.json'))
+model_configs = json_tricks.load(open('config.json'))
 
-for model_name, config in configs.items():
-    fp_type = config['fp_type'] 
-    con_desc_list = config['con_desc_list']
+for model_name, conf in model_configs.items():
+    fp_type = conf['fp_type'] 
+    con_desc_list = conf['con_desc_list']
 
     # load data and calc descriptors
     X, y = load_data('training_set.csv', fp_type, con_desc_list)
